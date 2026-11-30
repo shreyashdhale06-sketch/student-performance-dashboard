@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interactive student performance analytics dashboard using a fictional dataset.">
+<title>LearnMetrics | Student Performance Dashboard</title>
+<style>
+:root{--bg:#f4f7fc;--panel:#fff;--ink:#17233c;--muted:#74809a;--line:#e8edf5;--blue:#5267e8;--cyan:#24b8c7;--green:#16845f;--orange:#a96a12;--red:#c14c58;--shadow:0 10px 30px rgba(31,48,86,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select{font:inherit} :focus-visible{outline:3px solid #243fcb;outline-offset:3px}
+.app{max-width:1440px;margin:auto;padding:28px 34px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#5267e8,#24b8c7);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;box-shadow:0 8px 18px #5267e844}.brand h1{font-size:20px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.date{color:var(--muted);font-size:13px;background:#fff;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.welcome{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:18px}.welcome h2{font-size:27px;letter-spacing:-.8px;margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}.filters{display:flex;gap:9px;align-items:center}.filters label{font-size:12px;color:var(--muted)}select{border:1px solid var(--line);background:#fff;padding:10px 34px 10px 12px;border-radius:10px;color:var(--ink);font-size:13px;outline:none;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.kpi{padding:19px 20px;position:relative;overflow:hidden;transition:transform .22s,box-shadow .22s}.kpi:hover{transform:translateY(-4px);box-shadow:0 15px 32px rgba(31,48,86,.12)}.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.kpi-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px}.kpi strong{display:block;font-size:29px;letter-spacing:-1px;margin:13px 0 5px}.trend{font-size:11px;color:var(--green)}.hint{font-size:11px;color:var(--muted);margin-left:5px}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-bottom:18px}.panel{padding:21px}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.panel h3{font-size:15px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted)}.legend{display:flex;gap:14px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.chart-wrap{position:relative;height:255px}.chart-wrap canvas{width:100%;height:100%;display:block;touch-action:pan-y}.tooltip{position:absolute;display:none;pointer-events:none;background:#17233c;color:#fff;padding:9px 11px;border-radius:9px;font-size:11px;line-height:1.5;box-shadow:0 8px 20px #17233c33;z-index:5;white-space:nowrap}.chart-help{font-size:11px;color:var(--muted);margin-top:5px}.data-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}.data-table th,.data-table td{text-align:left;padding:7px 9px;border-top:1px solid var(--line)}.data-table th{color:var(--muted);font-weight:600}
+.donut-area{display:flex;align-items:center;justify-content:center;gap:25px;min-height:220px}.donut{width:168px;height:168px;border-radius:50%;position:relative;display:grid;place-items:center;transition:transform .25s}.donut:hover{transform:scale(1.04)}.donut:after{content:"";position:absolute;width:112px;height:112px;background:#fff;border-radius:50%}.donut-center{position:relative;z-index:1;text-align:center}.donut-center strong{font-size:27px;display:block}.donut-center span{font-size:11px;color:var(--muted)}.legend-list{display:grid;gap:14px}.legend-row{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.legend-row b{color:var(--ink);margin-left:auto;font-size:13px}.swatch{width:9px;height:9px;border-radius:3px}
+.bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.subject-list{display:grid;gap:17px}.subject-row{display:grid;grid-template-columns:90px 1fr 40px;gap:12px;align-items:center;font-size:12px}.subject-name{font-weight:600}.track{height:9px;border-radius:20px;background:#edf1f8;overflow:hidden}.fill{height:100%;border-radius:20px;transition:width .7s cubic-bezier(.2,.8,.2,1)}.score{text-align:right;font-weight:700}.students{width:100%;border-collapse:collapse;font-size:12px}.students th{text-align:left;color:var(--muted);font-weight:600;padding:0 8px 12px}.students td{padding:12px 8px;border-top:1px solid var(--line)}.students tr:hover td{background:#f8faff}.pill{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.good{background:#e6f7f0;color:#126b4e}.average{background:#fff4e4;color:#85520c}.needs{background:#ffebed;color:#a93643}.foot{margin-top:20px;text-align:center;color:#7b879c;font-size:11px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.layout,.bottom{grid-template-columns:1fr}}
+@media(max-width:560px){.app{padding:18px 14px 28px}.topbar{align-items:flex-start}.date{display:none}.welcome{display:block}.welcome h2{font-size:23px}.filters{margin-top:15px}.filters select{flex:1;min-width:0}.kpis{gap:10px}.kpi{padding:15px}.kpi strong{font-size:24px}.panel{padding:16px}.donut-area{gap:15px;flex-wrap:wrap}.donut{width:145px;height:145px}.donut:after{width:96px;height:96px}.subject-row{grid-template-columns:72px 1fr 34px;gap:8px}.students{font-size:11px}.students th,.students td{padding-left:5px;padding-right:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="logo" aria-hidden="true">✦</div><div><h1>LearnMetrics</h1><p>ACADEMIC INSIGHTS PLATFORM</p></div></div><div class="date">Academic Year 2025–26</div></header>
+<section class="welcome"><div><h2>Student Performance</h2><p>Track academic progress and discover meaningful insights at a glance.</p></div><div class="filters"><label for="subjectFilter">VIEW SUBJECT</label><select id="subjectFilter"><option value="all">All subjects</option><option value="Mathematics">Mathematics</option><option value="Science">Science</option><option value="English">English</option><option value="Computer Science">Computer Science</option><option value="History">History</option></select></div></section>
+<section class="kpis" aria-label="Key performance indicators">
+<article class="card kpi" title="Number of students in the sample dataset"><div class="kpi-top">Total Students <span class="kpi-icon" style="background:#edf0ff;color:#5267e8" aria-hidden="true">♙</span></div><strong id="totalStudents">120</strong><span class="hint">Students in selected view</span></article>
+<article class="card kpi" title="Mean score across the selected view"><div class="kpi-top">Average Score <span class="kpi-icon" style="background:#e8f8fa;color:#1599a8" aria-hidden="true">▤</span></div><strong id="averageScore">—</strong><span class="hint">Average marks</span></article>
+<article class="card kpi" title="Percentage of students with a score of at least 40 percent"><div class="kpi-top">Pass Rate <span class="kpi-icon" style="background:#e7f7f0;color:#16845f" aria-hidden="true">✓</span></div><strong id="passRate">—</strong><span class="hint">Score of 40% or above</span></article>
+<article class="card kpi" title="Highest score in the selected view"><div class="kpi-top">Top Score <span class="kpi-icon" style="background:#fff3e5;color:#a96a12" aria-hidden="true">★</span></div><strong id="topScore">—</strong><span class="hint">Highest recorded mark</span></article>
+</section>
+<section class="layout">
+<article class="panel"><div class="panel-head"><div><h3>Subject-wise performance</h3><div class="sub">Average marks by subject · Hover or focus a bar for details</div></div><div class="legend"><span><i class="dot" style="background:#5267e8"></i>Average</span></div></div>
+<div class="chart-wrap"><canvas id="barChart" tabindex="0" role="img" aria-label="Bar chart showing average marks by subject. Use left and right arrow keys to inspect each bar."><span>Your browser does not support the chart canvas.</span></canvas><div class="tooltip" id="barTip" role="status" aria-live="polite"></div></div>
+<div class="chart-help" id="chartHelp">Keyboard users: focus the chart and use the left/right arrow keys to inspect bars.</div>
+<table class="data-table"><caption style="text-align:left;color:#74809a;font-size:11px;padding:5px 0">Text alternative: subject averages</caption><thead><tr><th>Subject</th><th>Average score</th><th>Students</th></tr></thead><tbody id="chartDataTable"></tbody></table>
+</article>
+<article class="panel"><div class="panel-head"><div><h3>Student grade distribution</h3><div class="sub">Based on individual scores in the selected view</div></div></div><div class="donut-area"><div class="donut" id="donut" role="img" aria-label="Grade distribution chart"><div class="donut-center"><strong id="donutTotal">120</strong><span>students</span></div></div><div class="legend-list" id="gradeLegend"></div></div></article>
+</section>
+<section class="bottom">
+<article class="panel"><div class="panel-head"><div><h3>Subject progress</h3><div class="sub">Color cues: green 80%+, teal 70–79%, orange below 70%</div></div></div><div class="subject-list" id="subjectProgress"></div></article>
+<article class="panel"><div class="panel-head"><div><h3>Top students</h3><div class="sub">Highest overall averages across all subjects</div></div></div><table class="students"><thead><tr><th>STUDENT</th><th>AVERAGE</th><th>STATUS</th></tr></thead><tbody id="studentRows"></tbody></table></article>
+</section>
+<div class="foot">Demo dashboard · Fictional academic dataset · LearnMetrics © 2026</div>
+</div>
+<script>
+"use strict";
+
+const subjectNames = ["Mathematics", "Science", "English", "Computer Science", "History"];
+const subjectColors = ["#5267e8", "#24b8c7", "#21a67a", "#8b72e8", "#f0a44b"];
+const firstNames = ["Aarav","Isha","Vivaan","Anaya","Kabir","Diya","Arjun","Meera","Reyansh","Sara","Aditya","Myra"];
+const lastNames = ["Sharma","Patel","Mehta","Shah","Rao","Desai","Kulkarni","Joshi","Nair","Kapoor"];
+const students = Array.from({length:120}, (_, index) => {
+  const marks = subjectNames.map((_, subjectIndex) => {
+    const variation = ((index * 17 + subjectIndex * 23 + (index % 7) * 9) % 51) - 20;
+    const base = [70, 68, 74, 77, 65][subjectIndex];
+    return Math.max(25, Math.min(99, base + variation));
+  });
+  return {
+    name: `${firstNames[index % firstNames.length]} ${lastNames[Math.floor(index / firstNames.length) % lastNames.length]} ${index + 1}`,
+    marks,
+    average: marks.reduce((sum, mark) => sum + mark, 0) / marks.length
+  };
+});
+
+const subjectFilter = document.getElementById("subjectFilter");
+const canvas = document.getElementById("barChart");
+const context = canvas.getContext("2d");
+const tooltip = document.getElementById("barTip");
+let activeSubject = "all";
+let chartBars = [];
+let focusedBar = -1;
+
+function getViewData() {
+  if (activeSubject === "all") {
+    return subjectNames.map((name, subjectIndex) => {
+      const marks = students.map(student => student.marks[subjectIndex]);
+      return {name, score: mean(marks), count: marks.length, marks, color: subjectColors[subjectIndex]};
+    });
+  }
+  const subjectIndex = subjectNames.indexOf(activeSubject);
+  const marks = students.map(student => student.marks[subjectIndex]);
+  return [{name: activeSubject, score: mean(marks), count: marks.length, marks, color: subjectColors[subjectIndex]}];
+}
+function mean(values) { return values.reduce((sum, value) => sum + value, 0) / values.length; }
+function getSelectedMarks() {
+  if (activeSubject === "all") return students.map(student => student.average);
+  const subjectIndex = subjectNames.indexOf(activeSubject);
+  return students.map(student => student.marks[subjectIndex]);
+}
+function updateDashboard() {
+  const data = getViewData();
+  const selectedMarks = getSelectedMarks();
+  const passCount = selectedMarks.filter(mark => mark >= 40).length;
+  document.getElementById("totalStudents").textContent = students.length;
+  document.getElementById("averageScore").textContent = mean(selectedMarks).toFixed(1) + "%";
+  document.getElementById("passRate").textContent = (passCount / students.length * 100).toFixed(1) + "%";
+  document.getElementById("topScore").textContent = Math.max(...selectedMarks).toFixed(1) + "%";
+  drawBarChart(data);
+  drawProgress(data);
+  drawGradeDistribution(selectedMarks);
+  drawChartTable(data);
+  drawTopStudents();
+}
+function drawBarChart(data) {
+  const bounds = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(bounds.width * ratio));
+  canvas.height = Math.max(1, Math.floor(bounds.height * ratio));
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const width = bounds.width, height = bounds.height;
+  const padding = {left:35, right:12, top:18, bottom:42};
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+  context.clearRect(0, 0, width, height);
+  context.font = "10px system-ui";
+  context.fillStyle = "#74809a";
+  context.textAlign = "right";
+  [0,25,50,75,100].forEach(value => {
+    const y = padding.top + chartHeight - value / 100 * chartHeight;
+    context.strokeStyle = "#e8edf5";
+    context.beginPath(); context.moveTo(padding.left, y); context.lineTo(width-padding.right, y); context.stroke();
+    context.fillText(String(value), padding.left-9, y+3);
+  });
+  chartBars = [];
+  const slotWidth = chartWidth / data.length;
+  const barWidth = Math.min(48, slotWidth * .52);
+  data.forEach((item, index) => {
+    const x = padding.left + index * slotWidth + (slotWidth-barWidth)/2;
+    const barHeight = item.score / 100 * chartHeight;
+    const y = padding.top + chartHeight - barHeight;
+    const gradient = context.createLinearGradient(0, y, 0, padding.top+chartHeight);
+    gradient.addColorStop(0, item.color); gradient.addColorStop(1, item.color + "99");
+    context.fillStyle = gradient;
+    context.beginPath(); context.roundRect(x, y, barWidth, barHeight, [7,7,0,0]); context.fill();
+    if (index === focusedBar) {
+      context.strokeStyle = "#17233c"; context.lineWidth = 2;
+      context.strokeRect(x-3, y-3, barWidth+6, barHeight+3);
+    }
+    context.fillStyle = "#536078"; context.textAlign = "center"; context.font = "10px system-ui";
+    const label = item.name === "Computer Science" ? "Comp. Sci." : item.name;
+    context.fillText(label, x+barWidth/2, height-17);
+    context.fillStyle = "#17233c"; context.font = "bold 10px system-ui";
+    context.fillText(item.score.toFixed(1)+"%", x+barWidth/2, y-7);
+    chartBars.push({x,y,width:barWidth,height:barHeight,item});
+  });
+}
+function showBarTooltip(index) {
+  const bar = chartBars[index];
+  if (!bar) { tooltip.style.display = "none"; return; }
+  tooltip.textContent = `${bar.item.name}: ${bar.item.score.toFixed(1)}% average · ${bar.item.count} students assessed`;
+  tooltip.style.display = "block";
+  const left = Math.min(canvas.clientWidth-220, Math.max(4, bar.x+bar.width/2));
+  tooltip.style.left = left + "px";
+  tooltip.style.top = Math.max(2, bar.y-48) + "px";
+}
+function inspectBar(index) {
+  if (!chartBars.length) return;
+  focusedBar = (index + chartBars.length) % chartBars.length;
+  drawBarChart(getViewData());
+  showBarTooltip(focusedBar);
+}
+canvas.addEventListener("mousemove", event => {
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left, y = event.clientY - rect.top;
+  const index = chartBars.findIndex(bar => x >= bar.x && x <= bar.x+bar.width && y >= bar.y && y <= bar.y+bar.height);
+  if (index < 0) { tooltip.style.display = "none"; return; }
+  showBarTooltip(index);
+});
+canvas.addEventListener("mouseleave", () => { if (document.activeElement !== canvas) tooltip.style.display = "none"; });
+canvas.addEventListener("focus", () => inspectBar(Math.max(0, focusedBar)));
+canvas.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    inspectBar(focusedBar + (event.key === "ArrowRight" ? 1 : -1));
+  }
+});
+function drawProgress(data) {
+  document.getElementById("subjectProgress").innerHTML = data.map(item => {
+    const color = item.score >= 80 ? "#16845f" : item.score >= 70 ? "#1599a8" : "#c17b1c";
+    const label = item.score >= 80 ? "Strong" : item.score >= 70 ? "On track" : "Needs focus";
+    const shortName = item.name === "Computer Science" ? "Comp. Sci." : item.name;
+    return `<div class="subject-row" title="${item.name}: ${item.score.toFixed(1)}% average"><span class="subject-name">${shortName}</span><div class="track" role="progressbar" aria-label="${item.name} average score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${item.score.toFixed(1)}"><div class="fill" style="width:${item.score}%;background:${color}"></div></div><span class="score" style="color:${color}">${item.score.toFixed(0)}%</span></div>`;
+  }).join("");
+}
+function drawGradeDistribution(marks) {
+  const groups = [
+    {label:"Excellent (80–100)", count:marks.filter(mark => mark >= 80).length, color:"#5267e8"},
+    {label:"Good (60–79)", count:marks.filter(mark => mark >= 60 && mark < 80).length, color:"#24b8c7"},
+    {label:"Needs support (<60)", count:marks.filter(mark => mark < 60).length, color:"#f0a44b"}
+  ];
+  const total = marks.length;
+  let angle = 0;
+  const slices = groups.map(group => {
+    const start = angle;
+    angle += group.count / total * 360;
+    return `${group.color} ${start}deg ${angle}deg`;
+  });
+  document.getElementById("donut").style.background = `conic-gradient(${slices.join(",")})`;
+  document.getElementById("donut").setAttribute("aria-label", groups.map(group => `${group.label}: ${group.count} students`).join("; "));
+  document.getElementById("donutTotal").textContent = total;
+  document.getElementById("gradeLegend").innerHTML = groups.map(group => {
+    const percent = total ? group.count / total * 100 : 0;
+    return `<div class="legend-row"><i class="swatch" style="background:${group.color}"></i>${group.label}<b>${percent.toFixed(1)}%</b></div>`;
+  }).join("");
+}
+function drawChartTable(data) {
+  document.getElementById("chartDataTable").innerHTML = data.map(item =>
+    `<tr><td>${item.name}</td><td>${item.score.toFixed(1)}%</td><td>${item.count}</td></tr>`
+  ).join("");
+}
+function drawTopStudents() {
+  const top = [...students].sort((a,b) => b.average-a.average).slice(0,4);
+  document.getElementById("studentRows").innerHTML = top.map(student => {
+    const status = student.average >= 80 ? ["Excellent","good"] : student.average >= 60 ? ["Good","average"] : ["Support","needs"];
+    return `<tr><td>${student.name}</td><td><b>${student.average.toFixed(1)}%</b></td><td><span class="pill ${status[1]}">${status[0]}</span></td></tr>`;
+  }).join("");
+}
+subjectFilter.addEventListener("change", event => {
+  activeSubject = event.target.value;
+  focusedBar = -1;
+  updateDashboard();
+});
+window.addEventListener("resize", () => drawBarChart(getViewData()));
+updateDashboard();
+</script>
+</body>
+</html>
